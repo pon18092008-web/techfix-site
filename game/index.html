@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вонючка Валера</title>
+<meta name="claude:search" content="Браузерная игра на русском: симулятор жизни и кликер про бездомного Валеру и его пса Шпрота. Игрок роется в баке, сдаёт бутылки, работает, учится, моется, покупает жильё и бизнес и идёт к пентхаусу. Запах — отдельная механика. Рисованный город и панели цвета картона. Симулятор бомжа, idle, tycoon.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Neucha&family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--card:#d9a765;--lite:#ecc78e;--deep:#b98343;--ink:#2a180c;--tarp:#174f96;--bad:#9c1f14}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--card);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--tarp);outline-offset:2px}
+h1,h2,h3{font-family:Neucha,Rubik,cursive;margin:0;line-height:1.05;font-weight:400}
+.in{max-width:1240px;margin:auto;padding-inline:16px}
+#stage{position:relative;height:clamp(300px,46vh,480px);overflow:hidden;background:#33264a}
+#scene{width:100%;height:100%;display:block}
+#stage h1{position:absolute;left:16px;top:14px;font-size:clamp(32px,5vw,50px);color:#fff;text-shadow:0 2px 0 #2a180c}
+#clock{position:absolute;right:16px;top:16px;color:#fff;text-align:right;font-weight:500;text-shadow:0 1px 3px #000}
+#bin{cursor:pointer}
+.fly{position:absolute;color:#fff;font:26px Neucha,cursive;text-shadow:0 2px 0 #2a180c;pointer-events:none;animation:up .8s forwards}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+@keyframes buzz{50%{transform:translate(9px,-8px)}}
+@keyframes wag{50%{transform:rotate(18deg)}}
+.f{animation:buzz .7s infinite}.tail{animation:wag .4s infinite;transform-box:fill-box;transform-origin:0 100%}
+#hud{position:sticky;top:0;z-index:3;background:var(--ink);color:#fff3df;padding-block:10px}
+#money{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:baseline}
+#money b{font:30px/1 Neucha,cursive}
+#bars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px;font-size:13px}
+.bar{height:9px;background:#5b412c;border-radius:5px;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;transition:width .25s}
+#quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-block:14px}
+#quick button{background:var(--tarp);color:#fff;border-radius:6px;padding:12px;font:22px/1.1 Neucha,cursive;box-shadow:0 4px 0 #0d3263}
+#quick button:active{transform:translateY(3px);box-shadow:0 1px 0 #0d3263}
+#quick button:disabled{background:#8a6a45;box-shadow:none;cursor:default}
+#quick small{display:block;font:14px Rubik,sans-serif;margin-top:3px}
+#goal{font-size:17px;margin:0 0 6px}#log{margin:0 0 14px;min-height:3em}
+#tabs{display:flex;gap:4px;overflow-x:auto}
+#tabs button{flex:1 0 auto;padding:8px 16px;background:var(--deep);border-radius:8px 8px 0 0;font:21px Neucha,cursive}
+#tabs button[aria-selected=true]{background:var(--lite)}
+#panel{background:var(--lite);padding-block:18px 30px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}
+#list button{background:#fff1d8;text-align:left;padding:12px 14px;border-radius:6px;box-shadow:0 3px 0 var(--deep);display:flex;flex-direction:column;gap:4px}
+#list button:hover:not(:disabled){background:#fff}
+#list button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--deep)}
+#list button:disabled{background:#e0b87c;box-shadow:none;cursor:default}
+#list h3{font-size:22px}#list p{margin:0;font-size:14px}#list .c{font-weight:700}#list .no{color:var(--bad);font-weight:500}
+footer{padding-block:18px;font-size:14px}footer button{background:var(--lite);border-radius:6px;padding:8px 14px;margin:0 8px 8px 0}
+dialog{background:var(--lite);color:var(--ink);border:0;border-radius:8px;max-width:440px;width:calc(100% - 32px);padding:22px;box-shadow:0 12px 50px #0009}
+dialog::backdrop{background:#1a0f08b3}dialog h2{font-size:32px}
+dialog button{display:block;width:100%;background:var(--tarp);color:#fff;border-radius:6px;margin-top:10px;padding:10px;font-weight:500}
+@media(max-width:480px){#bars{gap:6px}#bars span{display:block}#tabs{gap:3px}#tabs button{padding:8px 4px;font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fly{display:none}}
+</style>
+</head>
+<body>
+<header id="stage"><svg id="scene" viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Валера, его пёс Шпрот и мусорный бак во дворе"></svg><h1>Вонючка Валера</h1><div id="clock"></div></header>
+<div id="hud"><div class="in"><div id="money"></div><div id="bars"></div></div></div>
+<main>
+<div class="in">
+<div id="quick"><button id="dig"></button><button id="sell"></button></div>
+<p id="goal"></p><p id="log" aria-live="polite"></p>
+<div id="tabs" role="tablist" aria-label="Разделы"></div>
+</div>
+<div id="panel"><div class="in" id="list"></div></div>
+</main>
+<footer class="in"><button id="help">Как играть</button><button id="snd"></button><button id="reset">Начать заново</button><div>Игра сохраняется в этом браузере. Все персонажи вымышлены.</div></footer>
+<dialog id="dlg"></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),R=Math.random,KEY='valera1';
+const fmt=n=>Math.round(n).toLocaleString('ru-RU')+' ₽',clamp=n=>Math.max(0,Math.min(100,n));
+const NEW={cash:60,bot:0,hp:80,food:60,en:80,mood:50,st:65,know:0,t:8,home:0,cart:0,items:[],biz:[0,0,0,0],soup:0,price:4,q:0,won:false,intro:false,snd:true};
+let S=structuredClone(NEW),tab='work',log='Утро. Трубы тёплые, Шпрот сопит, в баке что-то звякнуло.',cur=null;
+
+const HOMES=[
+ {n:'Теплотрасса',p:0,rest:6,d:'Тепло снизу, холодно сверху.'},
+ {n:'Ржавый гараж',p:8000,rest:8,d:'Есть дверь. Она даже закрывается.'},
+ {n:'Комната в общаге',p:45000,rest:10,d:'Свой душ! Точнее, общий, но душ.'},
+ {n:'Квартира',p:250000,rest:11.5,d:'Второй этаж, балкон, соседи с дрелью.'},
+ {n:'Дом с участком',p:1200000,rest:13,d:'Шпрот получает отдельную будку.'},
+ {n:'Пентхаус',p:5000000,rest:14,d:'Вершина. Отсюда видно тот самый бак.'}];
+const BIZ=[
+ {n:'Пункт приёма бутылок',p:12000,i:1200,k:5},
+ {n:'Шаурмичная «У Шпрота»',p:60000,i:6000,k:15},
+ {n:'Мойка «Чистый Валера»',p:220000,i:22000,k:30},
+ {n:'Духи «Валера № 5»',p:900000,i:95000,k:50}];
+const bizCost=i=>Math.round(BIZ[i].p*1.45**S.biz[i]/100)*100;
+const income=()=>BIZ.reduce((a,b,i)=>a+b.i*S.biz[i],0);
+const has=x=>S.items.includes(x);
+// e: изменения шкал; min/max: требования; h: часы
+const WORK=[
+ {n:'Раздавать листовки',h:4,pay:450,e:{en:-18,mood:-4},max:75},
+ {n:'Грузчик на рынке',h:6,pay:1200,e:{en:-40,hp:-4,st:14},hp:35},
+ {n:'Дворник',h:5,pay:1500,e:{en:-28,st:8},max:60,k:5},
+ {n:'Курьер',h:6,pay:2800,e:{en:-34,st:12},max:45,item:'Велосипед'},
+ {n:'Продавец в ларьке',h:8,pay:5000,e:{en:-32,mood:-8},max:30,k:20,home:1},
+ {n:'Менеджер по всему',h:8,pay:12000,e:{en:-34,mood:-14},max:15,k:45,home:2,item:'Костюм'},
+ {n:'Директор чего-то там',h:8,pay:32000,e:{en:-36,mood:-16},max:10,k:80,home:3,item:'Костюм'},
+ {n:'Разгонять очередь',d:'Встать в очередь в МФЦ и просто пахнуть.',h:2,pay:700,e:{en:-8,mood:5},min:70},
+ {n:'Испытатель освежителей',d:'Лаборатория ищет сложный случай.',h:4,pay:3200,e:{en:-14,st:-35},min:85,k:10},
+ {n:'Цветмет со стройки',d:'Рискованно: в 35% случаев ловит сторож.',h:3,f(){if(R()<.35){let f=Math.min(S.cash,1000);S.cash-=f;add({hp:-12,mood:-8});return'Сторож оказался спринтером. Минус '+fmt(f)+' и немного здоровья.'}let p=1200+R()*1400|0;S.cash+=p;return'Вынес моток меди. Плюс '+fmt(p)+'.'},e:{en:-18,st:8},hp:25},
+ {n:'Напёрстки у вокзала',d:'Ставка — десятая часть денег. Шанс 45%.',h:1,c:100,free:1,f(){let b=Math.max(100,Math.min(50000,S.cash*.1|0));if(R()<.45){S.cash+=b;add({mood:10});return'Угадал! Плюс '+fmt(b)+'.'}S.cash-=b;add({mood:-8});return'Шарика не было нигде. Минус '+fmt(b)+'.'}}];
+const LIFE=[
+ {n:'Спать',d:'Восстанавливает силы. Чем лучше жильё, тем крепче сон.',h:8,sleep:1,f(){add({en:HOMES[S.home].rest*8,hp:2+S.home*2});return S.home?'Выспался по-человечески.':'Поспал на трубах. Бок прожарен до средней степени.'}},
+ {n:'Бесплатный суп',d:'Социальная столовая, раз в день.',h:1,e:{food:35},soup:1},
+ {n:'Шаурма у вокзала',d:'Иногда побеждает она.',h:.5,c:180,e:{food:45,mood:4},f(){if(R()<.12){add({hp:-12});return'Шаурма победила. Здоровье пострадало.'}return'Лучшее, что случилось за день.'}},
+ {n:'Нормальный обед',h:1,c:550,e:{food:85,mood:8,hp:3}},
+ {n:'Искупаться в фонтане',d:'Туристы снимают, вода ледяная.',h:1,e:{st:-30,hp:-4,mood:2}},
+ {n:'Сходить в баню',h:2,c:450,e:{st:-100,mood:14,en:6}},
+ {n:'Принять душ',h:.5,e:{st:-100},home:2},
+ {n:'Чесать Шпрота',d:'Бесплатный психолог.',h:1,e:{mood:15}},
+ {n:'Травмпункт',h:3,e:{hp:20,mood:-5}},
+ {n:'Хорошая клиника',h:2,c:2800,e:{hp:70}},
+ {n:'Читать в библиотеке',h:3,e:{en:-8,know:3},max:55},
+ {n:'Платные курсы',h:4,c:3500,e:{en:-16,know:9},max:40}];
+const SHOP=[['Велосипед',6000,'Открывает работу курьером.'],['Костюм',15000,'Почти по размеру. Нужен в офисе.'],['Дезодорант',2500,'Валера пачкается вдвое медленнее.'],['Термос',1800,'Голод наступает на четверть медленнее.']];
+const CART=[0,700,3500,15000,60000],YIELD=[1,2,4,8,16],CN=['Пакет','Крепкая сумка','Тележка','Магнит и тележка','Бригада голубей'];
+const Q=[
+ ['Собери 15 бутылок',()=>S.bot>=15,100],['Накопи 1 000 ₽',()=>S.cash>=1000,200],
+ ['Отмойся: запах ниже 20',()=>S.st<20,300],['Набери 10 знаний в библиотеке',()=>S.know>=10,800],
+ ['Переберись в гараж',()=>S.home>=1,1500],['Открой первый бизнес',()=>S.biz.some(x=>x),2500],
+ ['Поселись в общаге',()=>S.home>=2,5000],['Получай 20 000 ₽ в день с бизнеса',()=>income()>=20000,15000],
+ ['Купи квартиру',()=>S.home>=3,30000],['Запусти духи «Валера № 5»',()=>S.biz[3]>0,100000],
+ ['Купи пентхаус',()=>S.home>=5,0]];
+const EV=[
+ {t:'Чужой кошелёк',x:'Под лавкой лежит кошелёк: 2 000 ₽ и визитка владельца.',o:[['Вернуть',()=>{add({mood:14,know:1});S.cash+=600;return'Владелец растроган и даёт 600 ₽. На душе светло.'}],['Оставить себе',()=>{S.cash+=2000;add({mood:-15});return'Плюс 2 000 ₽. Шпрот смотрит с осуждением.'}]]},
+ {t:'Хулиганы',x:'Трое в спортивных костюмах просят закурить и телефон.',o:[['Подойти поближе',()=>{if(S.st>=60){add({mood:15});return'Запах сделал своё дело. Хулиганы бежали, один плакал.'}add({hp:-15});return'Пахнешь слишком хорошо, никто не испугался. Досталось рёбрам.'}],['Откупиться',()=>{let f=Math.min(S.cash,500);S.cash-=f;return'Отдал '+fmt(f)+' и пошёл дальше.'}]]},
+ {t:'Блогер',x:'Парень с камерой хочет снять «день из жизни».',o:[['Дать интервью',()=>{let p=800+S.know*40;S.cash+=p;return'Ролик взлетел. Твоя доля — '+fmt(p)+'.'}],['Отправить к Шпроту',()=>{add({mood:12});return'Шпрот теперь знаменит и требует сосисок.'}]]},
+ {t:'Ливень',x:'Небо прорвало. До укрытия сто метров.',o:[['Стоять и мыться',()=>{add({st:-40,hp:-6});return'Природный душ. Чихаешь, зато свежий.'}],['Бежать',()=>{add({en:-10});return'Сухой, но запыхался.'}]]},
+ {t:'Бабушка с тележкой',x:'Бабушка не может поднять тележку на пятый этаж.',o:[['Помочь',()=>{add({en:-10,food:40,mood:10});return'Накормила пирожками так, что трудно дышать.'}],['Сказать, что спина',()=>{add({mood:-6});return'Она подняла сама. Стыдно.'}]]},
+ {t:'Умный человек',x:'Бывший профессор у ларька предлагает сыграть в шахматы.',o:[['Сыграть',()=>{add({know:4,mood:4});return'Проиграл, но многое понял.'}],['Сыграть на 300 ₽',()=>{if(R()<.3+S.know/200){S.cash+=300;add({know:2});return'Мат! Плюс 300 ₽.'}S.cash-=Math.min(S.cash,300);add({know:2});return'Он всё-таки профессор. Минус 300 ₽.'}]]},
+ {t:'Шпрот что-то принёс',x:'Пёс держит в зубах пакет. Пакет шевелится.',o:[['Открыть',()=>{if(R()<.6){S.bot+=20;return'Внутри 20 бутылок и обиженный голубь.'}add({st:20});return'Это была рыба. Давно.'}],['Не открывать',()=>{add({mood:3});return'Мудрое решение. Наверное.'}]]}];
+
+function add(e){for(const k in e)S[k]=clamp(S[k]+e[k])}
+function pass(h,sleep){
+ const d0=S.t/24|0;S.t+=h;
+ add({food:-h*(sleep?1.5:3)*(has('Термос')?.75:1),en:sleep?0:-h*.8,st:h*1.1*(has('Дезодорант')?.5:1)*(S.home>2?.6:1),mood:-h*.5});
+ add({hp:S.food<=0?-h*4:S.food>50?h*.4:0});if(S.mood<=0)add({hp:-h});
+ S.cash+=income()*h/24;
+ if((S.t/24|0)>d0){S.price=2+R()*5|0;S.soup=0}
+}
+function lock(a){const r=[];
+ if(a.max!=null&&S.st>a.max)r.push('Запах не выше '+a.max);if(a.min!=null&&S.st<a.min)r.push('Запах не ниже '+a.min);
+ if(a.k&&S.know<a.k)r.push('Знания от '+a.k);if(a.home&&S.home<a.home)r.push('Жильё: '+HOMES[a.home].n.toLowerCase());
+ if(a.item&&!has(a.item))r.push(a.item);if(a.hp&&S.hp<a.hp)r.push('Здоровье от '+a.hp);
+ if(a.c&&S.cash<a.c)r.push('Не хватает денег');if(a.soup&&S.soup)r.push('Сегодня уже ел');
+ if(a.e&&a.e.en<0&&S.en<-a.e.en)r.push('Нет сил, поспи');return r}
+function act(a){
+ if(lock(a).length)return;
+ if(a.c&&!a.free)S.cash-=a.c;pass(a.h,a.sleep);add(a.e||{});if(a.pay)S.cash+=a.pay;if(a.soup)S.soup=1;
+ log=(a.f&&a.f())||(a.pay?`${a.n}: заработал ${fmt(a.pay)}.`:`${a.n}: готово.`);
+ beep(a.pay?520:380);after(!a.sleep&&R()<.16)}
+function after(ev){
+ if(S.hp<=0){const f=Math.round(S.cash*.3);S.cash-=f;pass(24,1);Object.assign(S,{hp:45,food:55,en:70,st:10,mood:35});log='Скорая увезла, отмыла и отпустила. Лечение и пропажи: '+fmt(f)+'.';show('Больница',log+' Следи за сытостью и здоровьем.',[['Ладно',()=>{}]]);ev=false}
+ while(S.q<Q.length&&Q[S.q][1]()){const q=Q[S.q++];if(q[2]){S.cash+=q[2];log+=` Цель «${q[0]}» выполнена: +${fmt(q[2])}.`;beep(780)}}
+ if(S.home===5&&!S.won){S.won=true;show('Валера победил','День '+day()+'. Пентхаус, джакузи и вид на двор, где всё началось. Шпрот занял лучшее кресло. Можно играть дальше.',[['Жить дальше',()=>{}]]);ev=false}
+ if(ev&&!cur){const e=EV[R()*EV.length|0];show(e.t,e.x,e.o.map(([n,f])=>[n,()=>{log=f();after(false)}]))}
+ draw();save()}
+const day=()=>(S.t/24|0)+1;
+function dig(ev){
+ if(S.en<1){log='Руки не поднимаются. Нужно поспать.';return draw()}
+ let n=YIELD[S.cart];const luck=R()<.06;if(luck)n*=5;
+ S.bot+=n;pass(1/12);add({en:-.7,st:.35});if(luck)log='Кто-то вчера праздновал! Сразу '+n+' бутылок.';
+ const f=document.createElement('span'),b=$('bin').getBoundingClientRect(),s=$('stage').getBoundingClientRect();
+ f.className='fly';f.textContent='+'+n;f.style.left=b.left-s.left+b.width*(.2+R()*.5)+'px';f.style.top=b.top-s.top+'px';$('stage').append(f);setTimeout(()=>f.remove(),800);
+ beep(luck?900:240+R()*80);after(R()<.006)}
+function sell(){if(!S.bot)return;const p=S.bot*S.price;S.cash+=p;log=`Сдал ${S.bot} бут. по ${S.price} ₽: +${fmt(p)}.`;S.bot=0;beep(640);after(false)}
+
+const card=(t,d,c,no,own)=>({t,d,c,no,own});
+const NM={en:'силы',hp:'здоровье',food:'сытость',mood:'радость',st:'запах',know:'знания'};
+const eff=e=>Object.entries(e||{}).map(([k,v])=>`${NM[k]} ${v>0?'+':'−'}${Math.abs(v)}`).join(', ');
+const hrs=h=>h<1?'30 мин':h+' ч';
+const TABS={
+ work:['Работа',()=>WORK.map(a=>[card(a.n,a.d||'',`${hrs(a.h)}${a.pay?' · +'+fmt(a.pay):''}`,lock(a)),()=>act(a),eff(a.e)])],
+ life:['Жизнь',()=>LIFE.map(a=>[card(a.n,a.d||'',`${hrs(a.h)}${a.c?' · '+fmt(a.c):' · бесплатно'}`,lock(a)),()=>act(a),eff(a.e)])],
+ shop:['Вещи',()=>{const l=SHOP.map(([n,p,d])=>[card(n,d,has(n)?'Куплено':fmt(p),has(n)?[]:S.cash<p?['Не хватает денег']:[],has(n)),()=>{S.cash-=p;S.items.push(n);log='Обновка: '+n.toLowerCase()+'.';beep(700);after(false)}]);
+  const c=S.cart+1;l.unshift(c<5?[card(CN[c],`За раз из бака: ${YIELD[c]} бут. вместо ${YIELD[S.cart]}.`,fmt(CART[c]),S.cash<CART[c]?['Не хватает денег']:[]),()=>{S.cash-=CART[c];S.cart=c;log='Новый инструмент: '+CN[c].toLowerCase()+'.';beep(700);after(false)}]:[card(CN[4],'Лучшие в своём деле.','Куплено',[],true)]);return l}],
+ home:['Жильё',()=>HOMES.map((h,i)=>[card(h.n,h.d,i<=S.home?(i===S.home?'Живёшь здесь':'Пройдено'):fmt(h.p),i>S.home+1?['Сначала: '+HOMES[i-1].n.toLowerCase()]:i>S.home&&S.cash<h.p?['Не хватает денег']:[],i<=S.home),()=>{S.cash-=h.p;S.home=i;add({mood:40});log='Новоселье! '+h.d;beep(880);after(false)}])],
+ biz:['Бизнес',()=>BIZ.map((b,i)=>{const c=bizCost(i),m=S.biz[i]>=5;return[card(b.n,`Уровень ${S.biz[i]} из 5. Каждый приносит ${fmt(b.i)} в день.`,m?'Максимум':fmt(c),m?[]:[...(S.know<b.k?['Знания от '+b.k]:[]),...(S.cash<c?['Не хватает денег']:[])],m),()=>{S.cash-=c;S.biz[i]++;log=b.n+': теперь уровень '+S.biz[i]+'.';beep(820);after(false)}]})]};
+
+let acts=[];
+function draw(){
+ const h=S.t%24,mm=String(Math.floor(h%1*60/5)*5).padStart(2,'0');
+ $('clock').innerHTML=`День ${day()}, ${h|0}:${mm}<br>${HOMES[S.home].n}`;
+ $('money').innerHTML=`<b>${fmt(S.cash)}</b><span>Бутылки: ${S.bot}</span><span>Знания: ${S.know|0}</span>${income()?`<span>Бизнес: ${fmt(income())} в день</span>`:''}`;
+ $('bars').innerHTML=[['Здоровье','hp','#e2574c'],['Сытость','food','#f0a33a'],['Силы','en','#5fa8f0'],['Радость','mood','#f3d64e'],['Запах','st','#a5c13f']].map(([n,k,c])=>`<div>${n} <span>${Math.round(S[k])}</span><div class="bar"><i style="width:${S[k]}%;background:${c}"></i></div></div>`).join('');
+ $('dig').innerHTML=`Рыться в баке<small>+${YIELD[S.cart]} бут. за раз</small>`;$('dig').disabled=S.en<1;
+ $('sell').innerHTML=`Сдать бутылки<small>по ${S.price} ₽, всего ${fmt(S.bot*S.price)}</small>`;$('sell').disabled=!S.bot;
+ $('goal').innerHTML=S.q<Q.length?`<b>Цель:</b> ${Q[S.q][0]}${Q[S.q][2]?` (награда ${fmt(Q[S.q][2])})`:''}`:'<b>Все цели выполнены.</b>';
+ $('log').textContent=log;$('snd').textContent='Звук: '+(S.snd?'вкл.':'выкл.');
+ $('tabs').innerHTML=Object.entries(TABS).map(([k,[n]])=>`<button role="tab" id="t-${k}" data-k="${k}" aria-selected="${k===tab}">${n}</button>`).join('');
+ const foc=document.activeElement?.dataset?.i;
+ acts=TABS[tab][1]();
+ $('list').innerHTML=acts.map(([c,,e],i)=>`<button data-i="${i}" ${c.own||c.no.length?'disabled':''}><h3>${c.t}</h3><p class="c">${c.c}</p>${c.d?`<p>${c.d}</p>`:''}${e?`<p>${e}</p>`:''}${c.no.length?`<p class="no">Нужно: ${c.no.join('; ')}</p>`.replace('Нужно: Не хватает денег','Не хватает денег').replace('Нужно: Нет сил','Нет сил').replace('Нужно: Сегодня','Сегодня'):''}</button>`).join('');
+ if(foc!=null)$('list').children[foc]?.focus({preventScroll:true});
+ scene()}
+
+let last='';
+function scene(){
+ const h=S.t%24|0,ph=h<5||h>21?0:h<9?1:h<18?2:3,sm=S.st>75?3:S.st>50?2:S.st>25?1:0,suit=has('Костюм');
+ const key=[ph,sm,suit,S.home,S.cart,S.mood<25].join();if(key===last)return;last=key;
+ const [a,b,far,mid,gr,win]=[['#141735','#3b3266','#292850','#1e1c3c','#39344b','#ffd36b'],['#f0a08a','#fbd9a0','#c98a8d','#8d5f73','#8b7770','#ffe9b0'],['#5fb0dc','#cdeaf0','#9cc3d2','#6d8fa6','#9b9288','#d8f0f8'],['#57386f','#f08a5d','#8a4a6e','#56305a','#6d5560','#ffd36b']][ph];
+ const blk=(x,y,w,c,s)=>{let o=`<rect x="${x}" y="${y}" width="${w}" height="${330-y}" fill="${c}"/><rect x="${x+w-10}" y="${y}" width="10" height="${330-y}" fill="#0002"/>`;for(let i=x+12,n=s;i<x+w-22;i+=24)for(let j=y+14;j<310;j+=30)if((n=n*7+3)%10<5)o+=`<rect x="${i}" y="${j}" width="11" height="15" fill="${win}" opacity=".85"/>`;return o};
+ const H=[
+ `<g><rect x="150" y="296" width="230" height="26" rx="13" fill="#a9adb0"/><rect x="150" y="312" width="230" height="10" rx="5" fill="#74787c"/><rect x="150" y="324" width="230" height="26" rx="13" fill="#b9793f"/><path d="M210 292h22v62h-22zM300 292h22v62h-22z" fill="#d9d2bd"/><path d="M165 296q50-26 120-4l4 14q-70-12-126 4z" fill="#a34a3a"/><path d="M180 285q-14-22 2-40t0-36M340 285q14-22-2-40t0-36" stroke="#fff" stroke-width="9" opacity=".3" fill="none" stroke-linecap="round"/></g>`,
+ `<path d="M150 230l110-24 110 24v124H150z" fill="#96513a"/><path d="M350 226l20 4v124h-20z" fill="#0003"/><path d="M175 250h165v104H175z" fill="#5f7480"/><path d="M175 270h165M175 290h165M175 310h165M175 330h165M258 250v104" stroke="#42545f" stroke-width="3"/><path d="M190 354v-40l18 40zM300 262l24 30-6 12z" fill="#b3673f"/><circle cx="270" cy="308" r="5" fill="#ddd"/>`,
+ `<path d="M140 120h240v234H140z" fill="#c99468"/><path d="M362 120h18v234h-18z" fill="#0002"/><path d="M130 110h260v14H130z" fill="#7a4d3b"/>${[0,1,2,3].map(i=>[0,1,2].map(j=>`<rect x="${158+i*52}" y="${140+j*54}" width="34" height="36" fill="${(i+j)%2?win:'#54697a'}" stroke="#fff" stroke-width="3"/>`).join('')).join('')}<path d="M236 304h44v50h-44z" fill="#4d3227"/><path d="M226 298h64v8h-64z" fill="#7a4d3b"/>`,
+ `<path d="M150 70h230v284H150z" fill="#e6d3b3"/><path d="M360 70h20v284h-20z" fill="#0002"/><path d="M150 70h230v14H150z" fill="#b5533f"/>${[0,1,2,3].map(j=>[0,1,2].map(i=>`<rect x="${170+i*66}" y="${100+j*60}" width="42" height="34" fill="${(i+j)%2?win:'#5b7f96'}"/><path d="M${166+i*66} ${134+j*60}h50v14h-50z" fill="#b5533f"/>`).join('')).join('')}`,
+ `<path d="M130 210L255 120l125 90z" fill="#a33f33"/><path d="M255 120l125 90h-30z" fill="#7d2d25"/><path d="M150 208h210v146H150z" fill="#f2e3c6"/><path d="M340 208h20v146h-20z" fill="#0002"/><path d="M175 235h46v46h-46zM285 235h46v46h-46z" fill="${win}" stroke="#7d2d25" stroke-width="4"/><path d="M232 282h42v72h-42z" fill="#6b3a28"/><circle cx="265" cy="320" r="3" fill="#ffd36b"/><circle cx="150" cy="340" r="24" fill="#4f8a47"/><circle cx="366" cy="342" r="20" fill="#3d7038"/>`,
+ `<path d="M170 40h190v314H170z" fill="#34507a"/><path d="M330 40h30v314h-30z" fill="#22365a"/>${[...Array(9)].map((_,j)=>`<path d="M182 ${92+j*28}h136v16H182z" fill="${j%3?'#8fc3dd':win}"/>`).join('')}<path d="M155 32h220v12H155z" fill="#e9c25a"/><path d="M190 32V8h110v24z" fill="#a9dbea"/><path d="M320 32q0-24 12-24t12 24" fill="#5a9a50"/>`][S.home];
+ const coat=suit?'#263349':S.home>1?'#a8452f':'#6d5a3a',cd=suit?'#182236':S.home>1?'#7f3021':'#4e3f27';
+ const val=`<g transform="translate(395 188)"><ellipse cx="50" cy="180" rx="56" ry="9" fill="#0004"/><path d="M26 138h20v36H26zM56 138h20v36H56z" fill="#3b3f52"/><path d="M16 170q0-10 14-10h16v18H16zM56 160h16q16 0 16 18H56z" fill="${suit?'#111':'#5a3a22'}"/><path d="M20 76q30-14 62 0l10 72H10z" fill="${coat}"/><path d="M66 71l16 5 10 72H72z" fill="${cd}"/>${suit?'<path d="M38 72l13 34 13-34z" fill="#fff"/><path d="M48 76h6l4 26-7 8-7-8z" fill="#c22f2f"/>':'<path d="M50 74v74" stroke="#2a180c" stroke-width="2"/><path d="M24 116h18v16H24z" fill="#3d7a8c"/><path d="M24 116h18v16H24z" fill="none" stroke="#f3dfb5" stroke-width="2" stroke-dasharray="3 3"/>'}<path d="M22 80Q-4 106 8 134" stroke="${coat}" stroke-width="17" fill="none" stroke-linecap="round"/><path d="M80 80q28 20 26 44" stroke="${cd}" stroke-width="17" fill="none" stroke-linecap="round"/><circle cx="9" cy="138" r="9" fill="#e8a982"/><circle cx="106" cy="128" r="9" fill="#d39069"/>
+ <ellipse cx="51" cy="42" rx="29" ry="31" fill="#eeb48e"/><path d="M66 16q20 24 4 52-10 6-14 4 16-26 10-56z" fill="#d6936c"/><path d="M22 44q2 42 29 46 28-4 30-46-8 10-16 8-14-6-28 0-9 0-15-8z" fill="${suit?'#6b4a30':'#7b5a3c'}"/><path d="${S.mood<25?'M41 68q10-8 20 0':'M39 62q12 14 24 0z'}" fill="${S.mood<25?'none':'#fff'}" stroke="#2a180c" stroke-width="2"/><ellipse cx="51" cy="48" rx="8" ry="7" fill="#dd7f66"/><circle cx="40" cy="36" r="6" fill="#fff"/><circle cx="62" cy="36" r="6" fill="#fff"/><circle cx="42" cy="37" r="3" fill="#2a180c"/><circle cx="64" cy="37" r="3" fill="#2a180c"/><path d="M31 27l14 1M57 28l14-3" stroke="#4d3320" stroke-width="4" stroke-linecap="round"/>${suit?'<path d="M21 34q0-32 32-30 28 2 27 30-10-18-28-18-20 0-31 18z" fill="#4d3320"/>':'<path d="M20 26Q22-8 51-8t31 34z" fill="#2c6d9c"/><path d="M62-6q19 6 20 32H68q4-16-6-32z" fill="#1d4d72"/><path d="M17 18h68v12H17z" fill="#e9e2cf"/><circle cx="51" cy="-10" r="9" fill="#d8402f"/>'}
+ ${sm?[...Array(sm)].map((_,i)=>`<path d="M${[-8,112,-34][i]} ${[54,50,84][i]}q-14-16 0-30t0-30" stroke="#a5c13f" stroke-width="6" fill="none" stroke-linecap="round" opacity=".85"/><g class="f" style="animation-delay:-${i*.25}s"><ellipse cx="${14+i*38}" cy="${-18+i*9}" rx="4" ry="3" fill="#111"/><ellipse cx="${17+i*38}" cy="${-22+i*9}" rx="4" ry="2" fill="#fff9"/></g>`).join(''):''}</g>`;
+ const dog=`<g transform="translate(330 306)"><ellipse cx="34" cy="62" rx="36" ry="6" fill="#0004"/><path class="tail" d="M4 30q-14-8-10-22" stroke="#c98a4b" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M8 34h7v28H8zM18 36h7v26h-7zM42 36h7v26h-7zM51 34h7v28h-7z" fill="#a86c34"/><rect x="2" y="20" width="58" height="26" rx="13" fill="#c98a4b"/><circle cx="60" cy="14" r="16" fill="#d79a59"/><path d="M48 4q-10 4-8 22 8 0 12-14z" fill="#7d4c22"/><ellipse cx="72" cy="19" rx="11" ry="8" fill="#f0d0a0"/><circle cx="81" cy="16" r="4" fill="#222"/><circle cx="63" cy="10" r="2.6" fill="#222"/><path d="M50 28l18 4" stroke="#d8402f" stroke-width="5"/></g>`;
+ const bin=`<g id="bin"><ellipse cx="572" cy="370" rx="66" ry="9" fill="#0004"/><path d="M522 268q10-24 30-14 14-20 34-2 26-8 34 16z" fill="#2b2b33"/><path d="M540 266l8-34h10l3 34z" fill="#7fc08a"/><path d="M549 222h8v12h-8z" fill="#7fc08a"/><path d="M588 264l12-26 10 5-9 24z" fill="#e8eef2"/><path d="M512 264h120l-10 100H522z" fill="#2d7a62"/><path d="M606 264h26l-10 100h-22z" fill="#1d5745"/><path d="M506 258h132v14H506z" fill="#3b9679"/><path d="M536 284l4 66M560 284l2 66M584 284l-2 66" stroke="#1d5745" stroke-width="5" stroke-linecap="round"/><circle cx="536" cy="368" r="7" fill="#222"/><circle cx="608" cy="368" r="7" fill="#222"/></g>`;
+ $('scene').innerHTML=`<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="800" height="420" fill="url(#g)"/>
+ ${ph?`<circle cx="${ph===2?600:660}" cy="${ph===2?90:210}" r="34" fill="#fff0b8"/>`:`<circle cx="610" cy="90" r="28" fill="#f6eed0"/><circle cx="600" cy="84" r="24" fill="${a}"/>${[60,140,260,390,470,540,700,760].map((x,i)=>`<circle cx="${x}" cy="${30+i*37%110}" r="2" fill="#fff"/>`).join('')}`}
+ <path d="M40 110q8-26 36-18 16-24 42-4 30-4 30 22zM440 130q8-20 28-14 14-18 34-2 24-2 24 16z" fill="#fff" opacity=".28"/>
+ ${blk(0,170,90,far,1)}${blk(110,130,80,far,4)}${blk(400,150,90,far,2)}${blk(640,140,90,far,8)}${blk(40,220,80,mid,2)}${blk(470,205,110,mid,6)}${blk(690,190,110,mid,4)}
+ <rect y="326" width="800" height="94" fill="${gr}"/><path d="M0 326h800v8H0z" fill="#fff2"/><path d="M0 386h800v34H0z" fill="#0003"/><ellipse cx="700" cy="372" rx="58" ry="9" fill="${b}" opacity=".6"/>
+ <path d="M668 340V178q0-14 24-14" stroke="#2a2430" stroke-width="7" fill="none"/><path d="M684 158h32l6 12h-44z" fill="#2a2430"/>${ph===0||ph===3?'<path d="M682 170h36l46 172H636z" fill="#ffe08a" opacity=".22"/>':''}
+ ${H}${bin}${val}${dog}`;
+ $('bin').onclick=dig}
+
+function show(t,x,o){cur=[t,x];const d=$('dlg');d.innerHTML=`<h2>${t}</h2><p>${x}</p>${o.map(([n],i)=>`<button data-o="${i}">${n}</button>`).join('')}`;
+ d.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{cur=null;d.close();o[i][1]();draw();save()});if(!d.open)d.showModal()}
+$('dlg').addEventListener('cancel',e=>e.preventDefault());
+const help=()=>show('Как играть','Рой бак, сдавай бутылки, ешь и спи. Каждое действие тратит время, а сытость и силы убывают. Запах мешает хорошей работе, но отпугивает хулиганов и даёт особый заработок. Учись, покупай жильё и бизнес. Цель — пентхаус.',[['Поехали',()=>{S.intro=true}]]);
+let ac;function beep(f){if(!S.snd)return;try{ac??=new AudioContext;const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.12);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.13)}catch{}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+$('dig').onclick=dig;$('sell').onclick=sell;$('help').onclick=help;
+$('snd').onclick=()=>{S.snd=!S.snd;draw();save()};
+$('reset').onclick=()=>show('Начать заново?','Весь прогресс Валеры пропадёт.',[['Оставить как есть',()=>{}],['Стереть и начать',()=>{S={...structuredClone(NEW),intro:true};tab='work';log='Снова утро. Снова трубы.'}]]);
+$('tabs').onclick=e=>{const k=e.target.dataset.k;if(k){tab=k;draw();$('t-'+k).focus()}};
+$('list').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)acts[b.dataset.i][1]()};
+function start(d){let s=d?.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(s)S={...structuredClone(NEW),...s};if(d?.tab in TABS)tab=d.tab;if(s)log=d?.log||'С возвращением. Шпрот рад.';draw();if(!S.intro)help()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,tab,log}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
