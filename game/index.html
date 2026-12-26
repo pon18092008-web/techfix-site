@@ -14,7 +14,7 @@ body{margin:0;background:var(--y);color:var(--ink);font:16px/1.35 Rubik,system-u
 button{font:inherit;color:inherit;cursor:pointer;min-height:44px;touch-action:manipulation;border:3px solid var(--ink);border-radius:12px;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 h1,h2,h3,#money b,#tabs button,#quick button{font-family:"Russo One",Rubik,sans-serif;font-weight:400;line-height:1.1;margin:0}
-#app{height:100%;display:grid;grid-template:"stage" clamp(130px,29vh,300px) "hud" auto "quick" auto "say" auto "view" minmax(0,1fr) "tabs" auto/minmax(0,1fr)}
+#app{height:100%;display:grid;grid-template:"stage" clamp(130px,29vh,300px) "hud" auto "say" auto "view" minmax(0,1fr) "tabs" auto/minmax(0,1fr)}
 #stage{grid-area:stage;position:relative;overflow:hidden;border-bottom:3px solid var(--ink)}
 #scene{width:100%;height:100%;display:block}
 #scene .ink :is(path,rect,circle,ellipse):not([stroke]):not([fill^="#000"]){stroke:var(--ink);stroke-width:2.6;stroke-linejoin:round}
@@ -37,12 +37,12 @@ h1,h2,h3,#money b,#tabs button,#quick button{font-family:"Russo One",Rubik,sans-
 #bars button{border:0;background:none;padding:0;text-align:left;border-radius:6px}
 .bar{position:relative;height:21px;background:#fff;border:2px solid var(--ink);border-radius:7px;overflow:hidden}
 .bar i{display:block;height:100%;transition:width .25s}.bar b{position:absolute;inset:0;text-align:center;font-weight:700;line-height:17px}
-#quick{grid-area:quick;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px 6px}
+#quick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}#quick[hidden]{display:none}
 #quick button{background:var(--red);font-size:18px;padding:6px;box-shadow:0 4px 0 var(--ink)}
 #quick #sell{background:#fff}#quick button:active{transform:translateY(4px);box-shadow:none}
 #quick button:disabled{background:var(--pale)!important;box-shadow:none;cursor:default}
 #quick small{display:block;font:500 13px Rubik,sans-serif;margin-top:2px}
-#say{grid-area:say;padding:4px 14px 8px;font-size:14px}#say p{margin:0}
+#say{grid-area:say;padding:8px 14px 9px;font-size:14px}#say p{margin:0}
 #log{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 #view{grid-area:view;overflow-y:auto;overscroll-behavior:contain;background:var(--blue);border-top:3px solid var(--ink);padding:12px 12px 18px}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
@@ -67,9 +67,9 @@ dialog button{display:block;width:100%;background:var(--y);margin-top:10px;paddi
 #cups i{position:absolute;left:16%;right:16%;bottom:12px;height:86px;background:var(--red);border:3px solid var(--ink);border-radius:38px 38px 8px 8px;transition:bottom .25s;z-index:1}
 #cups .up i{bottom:52px}#cups .ball.up b{position:absolute;left:calc(50% - 13px);bottom:12px;width:26px;height:26px;border-radius:50%;background:var(--blue);border:3px solid var(--ink)}
 @media(min-width:760px){
-#app{grid-template:"stage tabs" auto "stage view" minmax(0,1fr) "hud view" auto "quick view" auto "say view" auto/minmax(0,1fr) minmax(0,1fr)}
+#app{grid-template:"stage tabs" auto "stage view" minmax(0,1fr) "hud view" auto "say view" auto/minmax(0,1fr) minmax(0,1fr)}
 #view{border:0;border-left:3px solid var(--ink);padding:16px}#tabs button{font-size:15px;padding:7px 0}#say{min-height:92px;font-size:15px}#hud{border-top:0}#toast{bottom:24px}#quick button{font-size:21px;padding:10px}#clock{font-size:15px}}
-@media(max-width:759px){#app{grid-template-rows:clamp(126px,22vh,260px) auto auto auto minmax(0,1fr) auto}#stage h1{font-size:16px;padding:4px 9px;left:8px;top:8px}#clock{right:8px;top:8px;padding:2px 7px;line-height:1.25}#clock span{display:none}#menu{left:8px;bottom:8px;padding:2px 11px}#log{-webkit-line-clamp:2}#quick{padding-top:8px}#hud{padding:4px 12px 7px}#money b{font-size:22px}}
+@media(max-width:759px){#app{grid-template-rows:clamp(126px,22vh,260px) auto auto minmax(0,1fr) auto}#stage h1{font-size:16px;padding:4px 9px;left:8px;top:8px}#clock{right:8px;top:8px;padding:2px 7px;line-height:1.25}#clock span{display:none}#menu{left:8px;bottom:8px;padding:2px 11px}#log{-webkit-line-clamp:2}#hud{padding:4px 12px 7px}#money b{font-size:22px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fly{display:none}}
 </style>
 </head>
@@ -77,9 +77,8 @@ dialog button{display:block;width:100%;background:var(--y);margin-top:10px;paddi
 <div id="app">
 <header id="stage"><svg id="scene" viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Валера, его пёс Шпрот и мусорный бак во дворе"></svg><h1>Вонючка Валера</h1><div id="clock"></div><button id="menu">Меню</button></header>
 <div id="hud"><div id="money"></div><div id="bars"></div></div>
-<div id="quick"><button id="dig"></button><button id="sell"></button></div>
 <div id="say"><p id="goal"></p><p id="log" aria-live="polite"></p></div>
-<main id="view" role="tabpanel"><div id="list"></div></main>
+<main id="view" role="tabpanel"><div id="quick"><button id="dig"></button><button id="sell"></button></div><div id="list"></div></main>
 <nav id="tabs" role="tablist" aria-label="Разделы"></nav>
 </div>
 <div id="toast" role="status"></div>
@@ -133,13 +132,20 @@ const LIFE=[
  {n:'Платные курсы',h:4,c:3500,e:{en:-16,know:9},max:40}];
 const SHOP=[['Велосипед',6000,'Открывает работу курьером.'],['Костюм',15000,'Почти по размеру. Нужен в офисе.'],['Дезодорант',2500,'Валера пачкается вдвое медленнее.'],['Термос',1800,'Голод наступает на четверть медленнее.'],['Пуховик',2500,'В мороз больше не теряешь здоровье.']];
 const CART=[0,700,3500,15000,60000],YIELD=[1,2,4,8,16],CN=['Пакет','Крепкая сумка','Тележка','Магнит и тележка','Бригада голубей'];
+const gift=n=>()=>{has(n)?add({mood:20}):S.items.push(n)},full=()=>add({hp:100,food:100,en:100,mood:100});
+// [цель, условие, подарок, выдача]; порядок и число целей не менять: по ним хранится прогресс
 const Q=[
- ['Собери 15 бутылок',()=>S.bot>=15,100],['Накопи 1 000 ₽',()=>S.cash>=1000,200],
- ['Отмойся: запах ниже 20',()=>S.st<20,300],['Набери 10 знаний в библиотеке',()=>S.know>=10,800],
- ['Переберись в гараж',()=>S.home>=1,1500],['Открой первый бизнес',()=>S.biz.some(x=>x),2500],
- ['Поселись в общаге',()=>S.home>=2,5000],['Получай 20 000 ₽ в день с бизнеса',()=>income()>=20000,15000],
- ['Купи квартиру',()=>S.home>=3,30000],['Запусти духи «Валера № 5»',()=>S.biz[3]>0,100000],
- ['Купи пентхаус',()=>S.home>=5,0]];
+ ['Собери 15 бутылок',()=>S.bot>=15,'дружба Шпрота +2',()=>{S.dx+=2}],
+ ['Подружись со Шпротом до 1 уровня',()=>dog()>=1,'радость +30',()=>add({mood:30})],
+ ['Отмойся: запах ниже 20',()=>S.st<20,'дезодорант',gift('Дезодорант')],
+ ['Набери 10 знаний в библиотеке',()=>S.know>=10,'полные силы',()=>add({en:100})],
+ ['Переберись в гараж',()=>S.home>=1,'термос',gift('Термос')],
+ ['Открой первый бизнес',()=>S.biz.some(x=>x),'дружба Шпрота +5',()=>{S.dx+=5}],
+ ['Поселись в общаге',()=>S.home>=2,'знания +8',()=>add({know:8})],
+ ['Прокачай Шпрота до 3 уровня',()=>dog()>=3,'здоровье и силы до полных',()=>add({hp:100,en:100})],
+ ['Купи квартиру',()=>S.home>=3,'все шкалы до полных',full],
+ ['Запусти духи «Валера № 5»',()=>S.biz[3]>0,'дружба Шпрота +10',()=>{S.dx+=10}],
+ ['Поселись в пентхаусе',()=>S.home>=5,'',()=>{}]];
 const EV=[
  {t:'Чужой кошелёк',x:'Под лавкой лежит кошелёк: 2 000 ₽ и визитка владельца.',o:[['Вернуть',()=>{add({mood:14,know:1});S.cash+=600;return'Владелец растроган и даёт 600 ₽. На душе светло.'}],['Оставить себе',()=>{S.cash+=2000;add({mood:-15});return'Плюс 2 000 ₽. Шпрот смотрит с осуждением.'}]]},
  {t:'Хулиганы',x:'Трое в спортивных костюмах просят закурить и телефон.',o:[['Подойти поближе',()=>{if(dog()>=2){add({mood:12});return'Шпрот сказал своё веское «гав». Хулиганы вспомнили про дела.'}if(S.st>=60){add({mood:15});return'Запах сделал своё дело. Хулиганы бежали, один плакал.'}add({hp:-15});return'Пахнешь слишком хорошо, никто не испугался. Досталось рёбрам.'}],['Откупиться',()=>{let f=Math.min(S.cash,500);S.cash-=f;return'Отдал '+fmt(f)+' и пошёл дальше.'}]]},
@@ -202,7 +208,7 @@ function act(a){
  beep(a.pay?520:380);after(!a.sleep&&R()<.16)}
 function after(ev){
  if(S.hp<=0){S.stat.hosp++;const f=Math.round(S.cash*.3);S.cash-=f;pass(24,1);Object.assign(S,{hp:45,food:55,en:70,st:10,mood:35});log='Скорая увезла, отмыла и отпустила. Лечение и пропажи: '+fmt(f)+'.';show('Больница',log+' Следи за сытостью и здоровьем.',[['Ладно',()=>{}]]);ev=false}
- while(S.q<Q.length&&Q[S.q][1]()){const q=Q[S.q++];if(q[2]){S.cash+=q[2];log+=` Цель «${q[0]}» выполнена: +${fmt(q[2])}.`;beep(780)}}
+ while(S.q<Q.length&&Q[S.q][1]()){const q=Q[S.q++];q[3]();if(q[2]){log+=` Цель «${q[0]}» выполнена! Подарок: ${q[2]}.`;beep(780)}}
  if(S.home===5&&!S.won){S.won=true;show('Валера победил','День '+day()+'. '+(S.kar>=3?'Внизу, на месте старой теплотрассы, открылся приют «У Валеры». Люся варит суп, Геннадий отвечает за соус, а Шпрот встречает новеньких.':'Джакузи, тишина и вид на двор. Шпрот занял лучшее кресло. Второе пустует: позвать оказалось почти некого.')+' Смен отработано: '+S.stat.job+', раз порылся в баке: '+S.stat.dig+', больниц: '+S.stat.hosp+'. Можно играть дальше.',[['Жить дальше',()=>{}]]);ev=false}
  for(const x of ACH)if(!S.ach.includes(x[0])&&x[2]()){S.ach.push(x[0]);log+=` Достижение «${x[0]}»!`;beep(990)}
  const ask=o=>o.map(([n,f])=>[n,()=>{log=f();after(false)}]);
@@ -275,9 +281,9 @@ function draw(){
  $('clock').innerHTML=`День ${day()}, ${h|0}:${mm}<span><br>${HOMES[S.home].n}</span><br>${WN[S.w]}, завтра ${WN[S.w2]}`;
  $('money').innerHTML=`<b>${fmt(S.cash)}</b><span>Бутылки: ${S.bot}</span><span>Знания: ${S.know|0}</span>${income()?`<span>Бизнес: ${fmt(income())} в день</span>`:''}`;
  $('bars').innerHTML=[['Здоровье','hp','#e2574c','life'],['Сытость','food','#f0a33a','food'],['Силы','en','#5fa8f0','life'],['Радость','mood','#f3d64e','dog'],['Запах','st','#a5c13f','wash']].map(([n,k,c,go])=>`<button data-go="${go}" aria-label="${n} ${Math.round(S[k])}, открыть: ${TABS[go][0]}">${n}<div class="bar"><i style="width:${S[k]}%;background:${c}"></i><b>${Math.round(S[k])}</b></div></button>`).join('');
- $('dig').innerHTML=`Рыться в баке<small>+${YIELD[S.cart]} бут. за раз</small>`;$('dig').disabled=S.en<1;
+ $('dig').innerHTML=`Рыться в баке<small>+${YIELD[S.cart]} бут. за раз</small>`;$('dig').disabled=S.en<1;$('quick').hidden=tab!=='work';
  $('sell').innerHTML=`Сдать бутылки<small>по ${S.price} ₽, всего ${fmt(S.bot*S.price)}</small>`;$('sell').disabled=!S.bot;
- $('goal').innerHTML=S.q<Q.length?`<b>Цель:</b> ${Q[S.q][0]}${Q[S.q][2]?` (награда ${fmt(Q[S.q][2])})`:''}`:'<b>Все цели выполнены.</b>';
+ $('goal').innerHTML=S.q<Q.length?`<b>Цель:</b> ${Q[S.q][0]}${Q[S.q][2]?`. Подарок: ${Q[S.q][2]}`:''}`:'<b>Все цели выполнены.</b>';
  $('log').textContent=log+(S.w===2&&has('Пуховик')?'':' '+WX[S.w]);
  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.k===tab);
  const foc=document.activeElement?.dataset?.i;
@@ -318,7 +324,7 @@ function scene(){
 function show(t,x,o){cur=[t,x];const d=$('dlg');d.innerHTML=`<h2>${t}</h2><p>${x}</p>${o.map(([n],i)=>`<button data-o="${i}">${n}</button>`).join('')}`;
  d.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{cur=null;d.close();o[i][1]();draw();save()});if(!d.open)d.showModal()}
 $('dlg').addEventListener('cancel',e=>e.preventDefault());
-const help=()=>show('Как играть','Рой бак, сдавай бутылки, ешь и спи. Каждое действие тратит время, а сытость и силы убывают. Запах мешает хорошей работе, но отпугивает хулиганов и даёт особый заработок. Нажми на шкалу вверху, и откроется то, что её поправит. Следи за прогнозом: до первого мороза нужен пуховик или гараж. Корми Шпрота, меняй работу, пока не надоела, и узнай, кем Валера был раньше. Цель — пентхаус.',[['Поехали',()=>{S.intro=true}]]);
+const help=()=>show('Как играть','Бутылки собирай и сдавай во вкладке «Работа» или нажимай прямо на бак. Ешь и спи. Каждое действие тратит время, а сытость и силы убывают. Запах мешает хорошей работе, но отпугивает хулиганов и даёт особый заработок. Нажми на шкалу вверху, и откроется то, что её поправит. Следи за прогнозом: до первого мороза нужен пуховик или гараж. Корми Шпрота, меняй работу, пока не надоела, и узнай, кем Валера был раньше. Цель — пентхаус.',[['Поехали',()=>{S.intro=true}]]);
 let ac;function beep(f){if(!S.snd)return;try{ac??=new AudioContext;const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.12);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.13)}catch{}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
 $('dig').onclick=dig;$('sell').onclick=sell;
